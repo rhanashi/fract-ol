@@ -6,7 +6,7 @@
 /*   By: kyanagis <kyanagis@student.42tokyo.jp>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/16 07:34:14 by kyanagis          #+#    #+#             */
-/*   Updated: 2025/07/07 05:27:59 by kyanagis         ###   ########.fr       */
+/*   Updated: 2025/07/13 04:09:54 by kyanagis         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,6 +18,7 @@
 # include <math.h>
 # include <mlx.h>
 # include <stdint.h>
+# include <stdio.h>
 
 # define WIN_W 800
 # define WIN_H 600
@@ -94,7 +95,7 @@ void		render_frame(t_fract *f);
 int			get_color(double mu, int limit, int hue_deg);
 
 int			iter_burning(double cx, double cy, const t_fract *f);
-int			sierpinski(int cx, int cy);
+int			sierpinski(double cx, double cy);
 int			mouse_hook(int btn, int x, int y, t_fract *f);
 int			key_hook(int k, t_fract *f);
 double		iter_mandel(double cx, double cy, const t_fract *f);

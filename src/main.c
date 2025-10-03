@@ -6,7 +6,7 @@
 /*   By: kyanagis <kyanagis@student.42tokyo.jp>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/16 07:30:15 by kyanagis          #+#    #+#             */
-/*   Updated: 2025/07/01 19:51:36 by kyanagis         ###   ########.fr       */
+/*   Updated: 2025/07/13 03:00:37 by kyanagis         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,20 +23,26 @@ static void	print_usage(void)
 
 static int	is_number(const char *s)
 {
-	int	i;
+	int	seen_digit;
+	int	seen_dot;
 
-	i = 0;
-	if (s[0] == '+' || s[0] == '-')
-		i = 1;
-	while (s[i])
-	{
-		if (s[i] != '.' && !ft_isdigit(s[i]))
-			return (0);
-		++i;
-	}
-	if (i == 0 || (i == 1 && (s[0] == '+' || s[0] == '-')))
+	if (!s || !*s)
 		return (0);
-	return (1);
+	if (*s == '+' || *s == '-')
+		++s;
+	seen_digit = 0;
+	seen_dot = 0;
+	while (*s)
+	{
+		if (*s == '.' && !seen_dot)
+			seen_dot = 1;
+		else if (*s >= '0' && *s <= '9')
+			seen_digit = 1;
+		else
+			return (0);
+		++s;
+	}
+	return (seen_digit);
 }
 
 static int	parse_julia(t_fract *f, int ac, char **av)
@@ -89,6 +95,7 @@ int	main(int ac, char **av)
 {
 	t_fract	f;
 
+	ft_bzero(&f, sizeof(f));
 	if (!parse_args(&f, ac, av))
 		return (1);
 	init_fract(&f);

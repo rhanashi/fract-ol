@@ -6,11 +6,12 @@
 /*   By: kyanagis <kyanagis@student.42tokyo.jp>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/13 19:11:16 by kyanagis          #+#    #+#             */
-/*   Updated: 2025/06/17 04:33:17 by kyanagis         ###   ########.fr       */
+/*   Updated: 2025/07/12 01:53:14 by kyanagis         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "fractol.h"
+#include "mlx_err_msg.h"
 
 static void	put_line(t_img *img, int *buf, int y)
 {

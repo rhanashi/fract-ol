@@ -6,7 +6,7 @@
 /*   By: kyanagis <kyanagis@student.42tokyo.jp>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/16 07:33:34 by kyanagis          #+#    #+#             */
-/*   Updated: 2025/07/03 21:02:26 by kyanagis         ###   ########.fr       */
+/*   Updated: 2025/07/13 01:34:21 by kyanagis         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,10 +36,10 @@ static int	burning_loop(t_pair c, double *zr, double *zi, int limit)
 
 int	iter_burning(double cx, double cy, const t_fract *f)
 {
-	t_pair c;
-	double zr;
-	double zi;
-	int i;
+	t_pair	c;
+	double	zr;
+	double	zi;
+	int		i;
 
 	c.x = cx;
 	c.y = cy;

@@ -5,77 +5,82 @@
 #                                                     +:+ +:+         +:+      #
 #    By: kyanagis <kyanagis@student.42tokyo.jp>     +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
-#    Created: 2025/07/05 04:36:45 by kyanagis          #+#    #+#              #
-#    Updated: 2025/07/05 04:36:54 by kyanagis         ###   ########.fr        #
+#    Created: 2025/07/12 02:16:58 by kyanagis          #+#    #+#              #
+#    Updated: 2025/07/12 02:16:58 by kyanagis         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
-NAME        := fractol
-CC          := cc
-MATH_OPT    := -Ofast -ffast-math
-CFLAGS      := -Wall -Wextra -Werror $(MATH_OPT) -Iinclude -Iminilibx-linux -Ilibft -Ift_printf
-LDFLAGS     := -Lminilibx-linux -lmlx -lXext -lX11 -lm -lz \
-               -Llibft -lft -Lft_printf -lftprintf
+NAME       = fractol
 
-SRC_DIR     := src
-OBJ_DIR     := obj
+SRC_DIR    = src
+OBJ_DIR    = obj
+LIBFT_DIR  = libft
+PRINTF_DIR = $(LIBFT_DIR)/ft_printf
+MLX_DIR    = minilibx-linux
 
-SRC         := $(SRC_DIR)/main.c              \
-               $(SRC_DIR)/init.c              \
-               $(SRC_DIR)/render.c            \
-               $(SRC_DIR)/hooks.c             \
-               $(SRC_DIR)/color.c             \
-               $(SRC_DIR)/mandelbrot.c        \
-               $(SRC_DIR)/julia.c             \
-               $(SRC_DIR)/burning_ship.c      \
-               $(SRC_DIR)/sierpinski_gasket.c
+CC         = cc
+OPTFLAGS   = -Ofast -march=native -ffast-math -fno-math-errno -funroll-loops -flto
+CFLAGS     = -Wall -Wextra -Werror $(OPTFLAGS) \
+             -Iinclude -I$(MLX_DIR) -I$(LIBFT_DIR) -I$(PRINTF_DIR)
 
-OBJ         := $(patsubst $(SRC_DIR)/%.c,$(OBJ_DIR)/%.o,$(SRC))
+SRC        = $(SRC_DIR)/burning_ship.c \
+             $(SRC_DIR)/color.c \
+             $(SRC_DIR)/hooks.c \
+             $(SRC_DIR)/init.c \
+             $(SRC_DIR)/julia.c \
+             $(SRC_DIR)/main.c \
+             $(SRC_DIR)/mandelbrot.c \
+             $(SRC_DIR)/render.c \
+             $(SRC_DIR)/sierpinski_gasket.c
 
-LIBFT_DIR   := libft
-LIBFT       := $(LIBFT_DIR)/libft.a
+OBJ        = $(patsubst $(SRC_DIR)/%.c,$(OBJ_DIR)/%.o,$(SRC))
 
-PRINTF_DIR  := ft_printf
-PRINTF      := $(PRINTF_DIR)/libftprintf.a
+LIBFT      = $(LIBFT_DIR)/libft.a
+PRINTF     = $(PRINTF_DIR)/libftprintf.a
+MLX        = $(MLX_DIR)/libmlx.a
 
-MLX_DIR     := minilibx-linux
-MLX_LIB     := $(MLX_DIR)/libmlx.a
-MLX_GIT     := https://github.com/42Paris/minilibx-linux.git
+LDFLAGS    = -L$(MLX_DIR) -lmlx -lXext -lX11 -lm -lz \
+             -L$(LIBFT_DIR) -lft \
+             -L$(PRINTF_DIR) -lftprintf \
+             -flto
 
-.PHONY: all clean fclean re $(LIBFT) $(PRINTF)
+PRINTF_MAKE = $(MAKE) -C $(PRINTF_DIR) LIBFT_DIR=..
 
-all: $(MLX_LIB) $(LIBFT) $(PRINTF) $(NAME)
+all: $(NAME)
 
-$(NAME): $(OBJ)
-	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
-
-$(OBJ_DIR):
-	@mkdir -p $@
+$(NAME): $(MLX) $(LIBFT) $(PRINTF) $(OBJ)
+	$(CC) $(CFLAGS) $(OBJ) $(LDFLAGS) -o $(NAME)
 
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c | $(OBJ_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-$(MLX_LIB):
-	@if [ ! -d $(MLX_DIR) ]; then \
-		git clone $(MLX_GIT) $(MLX_DIR); \
-	fi
-	$(MAKE) -C $(MLX_DIR)
+$(OBJ_DIR):
+	mkdir -p $(OBJ_DIR)
 
 $(LIBFT):
 	$(MAKE) -C $(LIBFT_DIR)
 
-$(PRINTF):
-	$(MAKE) -C $(PRINTF_DIR)
+$(PRINTF): $(LIBFT)
+	$(PRINTF_MAKE)
+
+$(MLX_DIR):
+	git clone https://github.com/42Paris/minilibx-linux.git $(MLX_DIR)
+	$(MAKE) -C $(MLX_DIR)
+
+$(MLX): | $(MLX_DIR)
+	$(MAKE) -C $(MLX_DIR)
 
 clean:
-	$(RM) -r $(OBJ_DIR)
 	$(MAKE) -C $(LIBFT_DIR) clean
-	$(MAKE) -C $(PRINTF_DIR) clean
-	@if [ -d $(MLX_DIR) ]; then $(MAKE) -C $(MLX_DIR) clean; fi
+	$(PRINTF_MAKE) clean
+	-$(MAKE) -C $(MLX_DIR) clean 2>/dev/null || true
+	rm -rf $(OBJ_DIR)
 
 fclean: clean
-	$(RM) $(NAME)
 	$(MAKE) -C $(LIBFT_DIR) fclean
-	$(MAKE) -C $(PRINTF_DIR) fclean
+	$(PRINTF_MAKE) fclean
+	rm -f $(NAME)
 
 re: fclean all
+
+.PHONY: all clean fclean re
