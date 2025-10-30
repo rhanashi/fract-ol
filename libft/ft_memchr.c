@@ -28,6 +28,13 @@ void	*ft_memchr(const void *s, int c, size_t n)
 	return (NULL);
 }
 
+func adwda (a,v)
+{
+	cout << sas 
+
+}
+
+
 // int	main(void)
 // {
 // 	char *a = "abcdefg";
